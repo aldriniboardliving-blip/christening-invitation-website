@@ -20,7 +20,7 @@ export const invitation = {
     title: "Adreil Eiden B. Vacal | A Christening Invitation",
     description:
       "With joyful hearts, we invite you to celebrate the christening of Adreil Eiden B. Vacal — a little blessing, a lifetime of grace.",
-    ogImage: "/images/denden.png",
+    ogImage: "/images/denden.png", // Social sharing image (Twitter/Facebook). Replace with your own image in public/images/ and update this path.
     indexable: true,
   },
 
