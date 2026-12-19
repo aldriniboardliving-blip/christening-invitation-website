@@ -108,12 +108,11 @@ export function createResponseId(): string {
   return `r-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-async function postOnce(
+async function fetchWithTimeout(
   endpoint: string,
-  body: string,
-  mode: RequestMode,
+  init: RequestInit,
   signal?: AbortSignal,
-): Promise<boolean> {
+): Promise<Response> {
   const controller = new AbortController();
   const abort = () => controller.abort();
   const timer = setTimeout(abort, REQUEST_TIMEOUT_MS);
@@ -121,31 +120,79 @@ async function postOnce(
   signal?.addEventListener("abort", abort);
 
   try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      mode,
-      // A safelisted content type keeps this a simple request (no preflight).
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body,
+    return await fetch(endpoint, {
+      ...init,
       cache: "no-store",
       redirect: "follow",
       signal: controller.signal,
     });
-
-    // An opaque `no-cors` response carries no status; the write is best effort.
-    return mode === "no-cors" ? true : response.ok;
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", abort);
   }
 }
 
+const POST_INIT: RequestInit = {
+  method: "POST",
+  // A safelisted content type keeps this a simple request (no preflight).
+  headers: { "Content-Type": "text/plain;charset=utf-8" },
+};
+
+/**
+ * Readable request. Returns the parsed result only when the script really
+ * answered with `{ ok: true }`. A redirect to a Google sign-in page, a plain
+ * error page, or a non-JSON reply all count as a failure.
+ */
+async function postReadable(
+  endpoint: string,
+  body: string,
+  signal?: AbortSignal,
+): Promise<boolean> {
+  const response = await fetchWithTimeout(
+    endpoint,
+    { ...POST_INIT, mode: "cors", body },
+    signal,
+  );
+
+  if (!response.ok) return false;
+
+  const contentType = response.headers.get("content-type") ?? "";
+
+  // A 200 HTML page means the request never reached the script (typically the
+  // Web App is not deployed with access "Anyone" and Google redirected to login).
+  if (!contentType.includes("json")) return false;
+
+  try {
+    const data: unknown = await response.json();
+
+    return (data as { ok?: unknown } | null)?.ok === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Opaque fire-and-forget request; the browser exposes neither status nor body. */
+async function postOpaque(
+  endpoint: string,
+  body: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  await fetchWithTimeout(
+    endpoint,
+    { ...POST_INIT, mode: "no-cors", body },
+    signal,
+  );
+}
+
 /**
  * Send one answer to the spreadsheet.
  *
- * The read-CORS attempt comes first so a success can be confirmed. If the
- * browser refuses to expose the response, the same payload is re-sent as an
- * opaque request; the `responseId` makes the retry safe.
+ * Success is only reported when the script confirms it with `{ ok: true }`.
+ * If the readable request throws (CORS or network), the same payload is sent
+ * once more as an opaque request so the answer is not lost, but the result is
+ * reported as "failed" rather than claiming a delivery that could not be
+ * confirmed. Retrying is safe: the script ignores a `responseId` it already
+ * wrote.
  */
 export async function submitGodparentResponse(
   payload: GodparentResponsePayload,
@@ -158,17 +205,16 @@ export async function submitGodparentResponse(
   const body = JSON.stringify(payload);
 
   try {
-    if (await postOnce(endpoint, body, "cors", options.signal)) {
-      return "sent";
+    return (await postReadable(endpoint, body, options.signal))
+      ? "sent"
+      : "failed";
+  } catch {
+    try {
+      await postOpaque(endpoint, body, options.signal);
+    } catch {
+      // Best effort only; fall through and report the failure.
     }
-  } catch {
-    // Network or CORS failure: the request may still have reached the script.
-  }
 
-  try {
-    await postOnce(endpoint, body, "no-cors", options.signal);
-    return "sent";
-  } catch {
     return "failed";
   }
 }
