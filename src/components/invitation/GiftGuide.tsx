@@ -139,17 +139,17 @@ export function GiftGuide({ invitation }: GiftGuideProps) {
 
           {/* Optional Gift Note */}
           <div className="mb-10">
-            <p className="text-[0.75rem] leading-relaxed text-gold-500 text-center max-w-2xl mx-auto">
+            <p className="text-[0.85rem] leading-relaxed text-gold-500 text-center max-w-2xl mx-auto">
               {" "}
-              Your presence at Adreil Eiden’s christening is already the greatest
+              Your presence at Adreil Eiden&apos;s christening is already the greatest
               gift to our family. Please know that bringing a gift is absolutely not
               required. We created this little gift guide only as a helpful
               reference for anyone who wishes to give something, so that the items
               our little one receives can be useful and enjoyed as he grows. Your
               love, prayers, and presence mean more to us than anything.
             </p>
-            <p className="mt-3 text-[0.55rem] uppercase tracking-[0.3em] text-gold-400 text-center">
-              Please do’t feel any pressure to bring a gift. We are simply grateful
+            <p className="mt-3 text-[0.65rem] uppercase tracking-[0.25em] text-gold-400 text-center">
+              Please don&apos;t feel any pressure to bring a gift. We are simply grateful
               to celebrate this beautiful milestone with you.
             </p>
           </div>

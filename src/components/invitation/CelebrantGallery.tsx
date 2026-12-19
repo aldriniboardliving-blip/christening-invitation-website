@@ -303,7 +303,7 @@ export function CelebrantGallery({
               className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-paper/90 px-5 py-2 text-[0.58rem] font-medium uppercase tracking-[0.24em] text-gold-deep shadow-soft backdrop-blur-xs transition-all duration-300 hover:border-gold hover:bg-gold hover:text-ivory hover:shadow-lift"
             >
               <span>
-                {recipient ? "Skip to Your Invitation" : "Skip to Invitation"}
+                {recipient ? "Skip to see Your Invitation" : "Skip to see the Invitation"}
               </span>
               <ArrowRight className="size-3" strokeWidth={2} />
             </Link>

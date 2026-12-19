@@ -109,7 +109,12 @@ export interface InvitationGodparentRequest {
   response: {
     /**
      * Leave empty to hide the email response buttons. When set, the two
-     * response actions open the guest's email app; nothing is stored here.
+     * response actions open the guest's email app.
+     *
+     * The in-page "Yes" / "Sorry" buttons are independent of this value: they
+     * always record the answer on the guest's device and, when
+     * `NEXT_PUBLIC_GODPARENT_RESPONSE_ENDPOINT` is configured, append it to the
+     * family's Google Sheet. See `src/lib/godparentResponse.ts`.
      */
     contactEmail: string;
     note: string;

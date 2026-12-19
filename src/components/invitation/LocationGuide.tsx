@@ -138,23 +138,23 @@ export function LocationGuide({ invitation }: LocationGuideProps) {
               )}
             </div>
 
-            <h2 className="font-display text-[1.75rem] leading-[1.2] text-ink text-balance mb-3">
+            <h2 className="font-display text-[1.75rem] leading-[1.25] text-ink text-balance mb-2">
               {churchData.label}
             </h2>
 
-            <p className="text-[0.68rem] leading-relaxed text-gold-600 mb-2">
+            <p className="mt-2 text-[0.75rem] leading-relaxed text-sage-deep">
               {churchData.name}
             </p>
 
-            <p className="text-[0.62rem] leading-relaxed text-gold-500 mb-4">
+            <p className="mt-3 text-[0.65rem] leading-relaxed text-sage-deep">
               {formatAddress(churchData.addressLines)}
             </p>
 
-            <p className="text-[0.58rem] uppercase tracking-[0.3em] text-gold-400 mb-3">
+            <p className="mt-3 text-[0.65rem] text-sage-deep uppercase tracking-[0.15em]">
               {churchData.time}
             </p>
 
-            <p className="text-[0.62rem] leading-relaxed text-gold-600">
+            <p className="mt-3 text-[0.65rem] leading-relaxed text-sage-deep">
               {churchData.description}
             </p>
 

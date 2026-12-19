@@ -79,7 +79,7 @@ export const invitation = {
     ceremony: {
       name: "Our Lady of Lourdes Parish",
       addressLines: ["Address to Be Announced"],
-      time: "02:00 in the afternoon",
+      time: "02:00 pm in the afternoon",
       image: "/images/our-lady-of-lourdes-parish.jpeg",
       mapsUrl: "",
     },
@@ -109,19 +109,21 @@ export const invitation = {
     ninongs: [
       {
         name: "Julius Cesar Nadores",
-        // Sample note — replace or remove before sharing personalized links.
         personalizedMessage:
           "Thank you for the gentle example you have always set for our family.",
       },
       { name: "Cesar Nadores" },
       { name: "Aries Lindres" },
-      { name: "Josef Cruz" },
+      { name: "Ken Caliso" },
+      { name: "Joshua Angelo Labiran" },
+      { name: "Jason Bricio" },
     ],
     ninangs: [
-      { name: "Camille Reyes" },
-      { name: "Beatrice Santos" },
-      { name: "Lorraine Cruz" },
-      { name: "Amara Villanueva" },
+      { name: "Rhea Chariz Japson" },
+      { name: "Princess Calipara" },
+      { name: "Mary Joyce Oclarit" },
+      { name: "Ma La Rhaine Butts" },
+      { name: "Windie Velarde" },
     ],
   },
 
@@ -133,7 +135,8 @@ export const invitation = {
       "Your presence, guidance, and love would mean more to our family than words can say. Thank you for prayerfully considering this special role in Adreil Eiden's life.",
     response: {
       // Add the family's inbox to show the "Yes" and "Sorry" email actions.
-      // Responses are sent by email; this static website does not store them.
+      // The in-page answer buttons additionally POST to the family's
+      // spreadsheet when NEXT_PUBLIC_GODPARENT_RESPONSE_ENDPOINT is set.
       contactEmail: "",
       note: "Your reply opens in your email app. This website does not store responses.",
       acceptLabel: "Yes, I would be honored.",

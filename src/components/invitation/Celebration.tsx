@@ -235,7 +235,7 @@ export function Celebration({ invitation }: { invitation: import("@/types/invita
               </h2>
 
               <p className="mt-2 text-[0.62rem] leading-relaxed text-sage-deep">
-                {event.reception?.time as string ?? "17:00 afternoon"}
+                {event.reception?.time as string ?? "3:00 pm in the afternoon"}
               </p>
 
               <p className="mt-3 text-[0.55rem] uppercase tracking-[0.28em] text-gold-deep">

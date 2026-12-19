@@ -1,0 +1,4 @@
+{
+  "_readme": "Paste your Google Apps Script Web App /exec URL into \"endpoint\" below, then redeploy the site. This file is public and safe to commit - the URL is already visible in the page bundle. Setup: google-apps-script/README.md",
+  "endpoint": "https://script.google.com/macros/s/AKfycbx8kiac5z19Q2V0UyuoWjhkej5oQ5pgiSOExRTYDZOa7Zj898NXf2s_VDxokAVSB9kLXA/exec"
+}
