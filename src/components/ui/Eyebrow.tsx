@@ -15,20 +15,25 @@ export function Eyebrow({ children, align = "center", className }: EyebrowProps)
         className,
       )}
     >
-      {align === "center" ? <Rule /> : null}
-      <span className="text-[0.62rem] font-medium uppercase tracking-[0.32em] sm:text-[0.66rem]">
+      {align === "center" ? <Rule side="left" /> : null}
+      <span className="text-[0.62rem] font-semibold uppercase tracking-[0.32em] sm:text-[0.66rem]">
         {children}
       </span>
-      <Rule />
+      <Rule side="right" />
     </div>
   );
 }
 
-function Rule() {
+function Rule({ side }: { side: "left" | "right" }) {
   return (
     <span
       aria-hidden="true"
-      className="h-px w-7 bg-gradient-to-r from-transparent via-gold/60 to-gold/30 sm:w-9"
+      className={cn(
+        "h-px w-8 sm:w-10",
+        side === "left"
+          ? "bg-gradient-to-r from-transparent to-sage/70"
+          : "bg-gradient-to-l from-transparent to-gold/60",
+      )}
     />
   );
 }

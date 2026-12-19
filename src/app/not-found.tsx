@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { invitation } from "@/config/invitation";
-import { Sprig } from "@/components/ui/Botanical";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Monogram } from "@/components/ui/Monogram";
 import { OrnamentDivider } from "@/components/ui/Ornament";
+import { SectionAmbience } from "@/components/ui/Ambience";
 
 export const metadata: Metadata = {
   title: `Invitation not found | ${invitation.baby.fullName}`,
@@ -18,55 +18,48 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <main className="relative flex min-h-svh items-center overflow-hidden bg-ivory py-20">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div className="absolute inset-0 wash-sage" />
-        <div className="absolute left-1/2 top-1/2 h-[34rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-t-[15rem] border border-sage/15 sm:h-[40rem] sm:w-[34rem]" />
-        <div className="absolute left-1/2 top-1/2 h-[31rem] w-[25rem] -translate-x-1/2 -translate-y-1/2 rounded-t-[14rem] border border-gold/10 sm:h-[37rem] sm:w-[31rem]" />
-        <div className="absolute left-1/2 top-1/2 size-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sage/10 blur-3xl" />
-        <Sprig className="absolute -left-10 bottom-0 h-64 w-40 rotate-[22deg] text-sage/30 sm:left-4 sm:h-72 sm:w-44" />
-        <Sprig
-          mirrored
-          className="absolute -right-10 top-0 h-64 w-40 -rotate-12 text-sage/25 sm:right-4 sm:h-72 sm:w-44"
-        />
-      </div>
+      <SectionAmbience variant="duo" />
 
       <Container className="relative">
         <div className="mx-auto max-w-2xl text-center">
-          <Monogram
-            letters={invitation.baby.monogram}
-            className="mx-auto size-14 text-xl"
-          />
+          <div className="cover-rise cover-rise-1">
+            <Monogram
+              letters={invitation.baby.monogram}
+              className="mx-auto size-14 text-xl"
+            />
+          </div>
 
-          <Eyebrow className="mt-7">Invitation not found</Eyebrow>
+          <div className="cover-rise cover-rise-1">
+            <Eyebrow className="mt-7">Invitation not found</Eyebrow>
+          </div>
 
-          <h1 className="mt-5 font-display text-[2.8rem] leading-[1.02] text-ink text-balance sm:text-6xl">
-            This link has wandered off the path.
+          <h1 className="cover-rise cover-rise-2 mt-5 font-display text-[clamp(2.7rem,7vw,4rem)] leading-[1.02] tracking-[-0.02em] text-ink text-balance">
+            This link has <span className="text-gradient italic">wandered off</span>{" "}
+            the path.
           </h1>
 
-          <p className="mx-auto mt-7 max-w-lg text-sm leading-7 text-muted">
+          <p className="cover-rise cover-rise-2 mx-auto mt-7 max-w-lg text-[0.92rem] leading-7 text-muted">
             The personalized invitation you are looking for may be incomplete,
             or the link may have changed. The general invitation is still here
             for you.
           </p>
 
-          <OrnamentDivider className="my-8" />
+          <div className="cover-rise cover-rise-2">
+            <OrnamentDivider className="my-8" />
+          </div>
 
-          <Link
-            href="/invitation/"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-gold-deep/20 bg-gold px-7 py-3.5 text-[0.6rem] font-medium uppercase tracking-[0.24em] text-[#2f332e] shadow-[0_16px_30px_-16px_rgba(168,135,74,0.7)] transition-[background-color,color,transform] duration-300 hover:-translate-y-0.5 hover:bg-gold-deep hover:text-ivory"
-          >
-            <ArrowLeft
-              aria-hidden="true"
-              className="size-3.5"
-              strokeWidth={1.7}
-            />
-            Open the general invitation
-          </Link>
+          <div className="cover-rise cover-rise-3">
+            <Link href="/invitation/" className="btn btn-primary btn-lg group">
+              <ArrowLeft
+                aria-hidden="true"
+                className="relative size-4 transition-transform duration-300 group-hover:-translate-x-1"
+                strokeWidth={1.8}
+              />
+              <span className="relative">Open the general invitation</span>
+            </Link>
+          </div>
 
-          <p className="mt-6 text-[0.55rem] uppercase tracking-[0.32em] text-muted">
+          <p className="cover-rise cover-rise-3 mt-7 text-[0.58rem] font-medium uppercase tracking-[0.3em] text-muted">
             If you believe this is a mistake, please reach out to the family.
           </p>
         </div>

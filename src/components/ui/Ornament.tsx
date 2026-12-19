@@ -5,48 +5,49 @@ export interface LeafMarkProps {
   mirrored?: boolean;
 }
 
+/** A four-point luminous star used as the site's signature mark. */
 export function LeafMark({ className, mirrored = false }: LeafMarkProps) {
-  const mirrorTransform = mirrored ? "scaleX(-1)" : "";
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
       fill="none"
-      className={cn(className, mirrored && "transform-[scaleX(-1)]")}
+      className={cn(className, mirrored && "-scale-x-100")}
     >
       <path
-        d="M12 21V9"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinecap="round"
-      />
-      <path
-        d="M12 14C7.5 14 4.5 10.8 4.5 6.6C9 6.6 12 9.8 12 14Z"
+        d="M12 2.5C12.7 7.8 16.2 11.3 21.5 12C16.2 12.7 12.7 16.2 12 21.5C11.3 16.2 7.8 12.7 2.5 12C7.8 11.3 11.3 7.8 12 2.5Z"
         fill="currentColor"
         fillOpacity=".16"
         stroke="currentColor"
         strokeWidth=".9"
+        strokeLinejoin="round"
       />
-      <path
-        d="M12 10.5C16.2 10.5 19 7.6 19 3.8C14.8 3.8 12 6.7 12 10.5Z"
-        fill="currentColor"
-        fillOpacity=".1"
-        stroke="currentColor"
-        strokeWidth=".9"
-      />
+      <circle cx="19.5" cy="5" r="1" fill="currentColor" fillOpacity=".6" />
     </svg>
   );
 }
 
-export function OrnamentDivider({ className }: { className?: string }) {
+export function OrnamentDivider({
+  className,
+  align = "center",
+}: {
+  className?: string;
+  align?: "center" | "left";
+}) {
   return (
     <div
       aria-hidden="true"
-      className={cn("flex items-center justify-center gap-3", className)}
+      className={cn(
+        "flex items-center gap-3",
+        align === "center" ? "justify-center" : "justify-start",
+        className,
+      )}
     >
-      <span className="h-px w-12 bg-gradient-to-r from-transparent to-gold/45 sm:w-16" />
-      <LeafMark className="size-4 text-gold/75" />
-      <span className="h-px w-12 bg-gradient-to-l from-transparent to-gold/45 sm:w-16" />
+      <span className="h-px w-12 bg-gradient-to-r from-transparent via-sage/60 to-sage/30 sm:w-16" />
+      <span className="size-1.5 rotate-45 border border-gold/50 bg-gold/15" />
+      <LeafMark className="size-5 text-gold" />
+      <span className="size-1.5 rotate-45 border border-gold/50 bg-gold/15" />
+      <span className="h-px w-12 bg-gradient-to-l from-transparent via-gold/55 to-gold/25 sm:w-16" />
     </div>
   );
 }

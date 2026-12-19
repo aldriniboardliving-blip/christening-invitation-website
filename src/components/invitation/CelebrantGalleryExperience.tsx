@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, MotionConfig, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useReducedMotion,
+} from "motion/react";
 import type { InvitationConfig } from "@/types/invitation";
 import type { Recipient } from "@/types/recipient";
+import { silk } from "@/lib/motion";
 import { EnvelopeCover } from "@/components/invitation/EnvelopeCover";
 import { MusicPlayer } from "@/components/invitation/MusicPlayer";
 import { CelebrantGallery } from "@/components/invitation/CelebrantGallery";
@@ -23,6 +29,8 @@ export function CelebrantGalleryExperience({
   const [phase, setPhase] = useState<GatePhase>("sealed");
   const [gateFinished, setGateFinished] = useState(false);
   const reduceMotion = useReducedMotion() ?? false;
+
+  const isGalleryVisible = phase === "gallery";
 
   // Let the flap, seal, and letter play before transitioning to the gallery.
   useEffect(() => {
@@ -63,11 +71,16 @@ export function CelebrantGalleryExperience({
 
   function handleGateExitComplete() {
     setGateFinished(true);
-    window.setTimeout(() => {
-      document
-        .getElementById("gallery-title")
-        ?.focus({ preventScroll: true });
-    }, reduceMotion ? 0 : 60);
+    const focusTitle = (attempts = 30) => {
+      const target = document.getElementById("gallery-title");
+      if (target) {
+        target.focus({ preventScroll: true });
+        return;
+      }
+      if (attempts <= 0) return;
+      window.requestAnimationFrame(() => focusTitle(attempts - 1));
+    };
+    window.setTimeout(() => focusTitle(), reduceMotion ? 0 : 60);
   }
 
   return (
@@ -85,24 +98,34 @@ export function CelebrantGalleryExperience({
         ) : null}
       </AnimatePresence>
 
-      <div
-        inert={phase !== "gallery"}
-        aria-hidden={phase !== "gallery"}
+      <motion.div
+        inert={!isGalleryVisible}
+        aria-hidden={!isGalleryVisible}
+        initial={false}
+        animate={
+          isGalleryVisible
+            ? { opacity: 1, y: 0 }
+            : { opacity: 0, y: reduceMotion ? 0 : 24 }
+        }
+        transition={{
+          duration: reduceMotion ? 0.01 : 0.75,
+          ease: silk,
+        }}
         className="relative"
       >
         <main id="main-content">
           <CelebrantGallery invitation={invitation} />
           <SiteFooter invitation={invitation} />
         </main>
-      </div>
+      </motion.div>
 
       <MusicPlayer
         music={invitation.music}
-        visible={phase === "gallery"}
+        visible={isGalleryVisible}
       />
 
       <span className="sr-only" role="status" aria-live="polite">
-        {phase === "gallery" ? "Invitation opened. Showing celebrant gallery." : ""}
+        {isGalleryVisible ? "Invitation opened. Showing celebrant gallery." : ""}
       </span>
     </MotionConfig>
   );

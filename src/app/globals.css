@@ -1,32 +1,38 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Elegant Botanical design tokens
+   Aqua Splash & Luminous Blue design tokens
+   A luminous, water-inspired palette for the christening invitation.
    ───────────────────────────────────────────────────────────────────────────── */
 @theme {
   /* Core palette is driven by invitation.theme through the variables set in
      `src/app/layout.tsx`; the fallbacks keep the styles readable on their own. */
-  --color-ivory: var(--invitation-background, #faf8f2);
-  --color-ivory-deep: #f3eee4;
-  --color-paper: #fffdf8;
-  --color-sage: var(--invitation-primary, #9baf98);
-  --color-sage-deep: #71856e;
-  --color-sage-soft: var(--invitation-secondary, #e8ebdd);
-  --color-gold: var(--invitation-accent, #c6a76a);
-  --color-gold-deep: #a8874a;
-  --color-gold-soft: #e9dcc0;
-  --color-ink: var(--invitation-text, #343832);
-  --color-muted: var(--invitation-muted, #85877f);
-  --color-seal: #71856e;
+  --color-ivory: var(--invitation-background, #f2fafb);
+  --color-ivory-deep: #e3f4f7;
+  --color-paper: #ffffff;
+  --color-sage: var(--invitation-primary, #3ec6c9);
+  --color-sage-deep: #0d6e7b;
+  --color-sage-soft: var(--invitation-secondary, #d9f3f5);
+  --color-gold: var(--invitation-accent, #2f80ed);
+  --color-gold-deep: #1a5fc4;
+  --color-gold-soft: #dbeafe;
+  --color-ink: var(--invitation-text, #0f2c3a);
+  --color-muted: var(--invitation-muted, #4e6d7a);
+  --color-seal: #0d6e7b;
+  --color-abyss: #072434;
 
-  --shadow-soft: 0 20px 55px -30px rgb(52 56 50 / 0.28);
-  --shadow-lift: 0 40px 90px -45px rgb(52 56 50 / 0.42);
-  --shadow-seal: 0 16px 26px -12px rgb(96 68 30 / 0.55);
-  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.55);
+  --shadow-soft: 0 24px 60px -34px rgb(7 45 67 / 0.32);
+  --shadow-lift: 0 44px 100px -50px rgb(7 45 67 / 0.5);
+  --shadow-seal: 0 18px 30px -12px rgb(10 64 110 / 0.55);
+  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --shadow-glow: 0 0 70px -16px rgb(62 198 201 / 0.55);
 
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-drift: drift 16s ease-in-out infinite;
   --animate-drift-slow: drift 26s ease-in-out infinite;
+  --animate-float: float 14s ease-in-out infinite;
+  --animate-float-slow: float 22s ease-in-out infinite;
+  --animate-glow: pulse-glow 9s ease-in-out infinite;
   --animate-equalize: equalize 900ms ease-in-out infinite;
   --animate-shimmer: shimmer 5s linear infinite;
 }
@@ -44,6 +50,28 @@
   }
   50% {
     transform: translate3d(0, -16px, 0) rotate(2.5deg);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.04);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
   }
 }
 
@@ -111,7 +139,7 @@
     inset: 0;
     z-index: 80;
     pointer-events: none;
-    opacity: 0.032;
+    opacity: 0.022;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 180px 180px;
     mix-blend-mode: multiply;
@@ -126,8 +154,8 @@
   }
 
   ::selection {
-    background: var(--color-sage);
-    color: var(--color-ivory);
+    background: var(--color-sage-deep);
+    color: #ffffff;
   }
 
   :where(a, button, [role="button"], [tabindex]):focus-visible {
@@ -144,7 +172,11 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #c8c4b4;
+    background: linear-gradient(
+      180deg,
+      var(--color-sage) 0%,
+      var(--color-gold) 100%
+    );
     border: 3px solid var(--color-ivory-deep);
     border-radius: 999px;
   }
@@ -171,32 +203,181 @@ html.invitation-locked body {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
+   Reusable surfaces & controls
+   ───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .glass-card {
+    border: 1px solid color-mix(in srgb, var(--color-sage) 24%, rgb(255 255 255 / 0.65));
+    background-image: linear-gradient(
+      155deg,
+      rgb(255 255 255 / 0.92) 0%,
+      rgb(255 255 255 / 0.74) 48%,
+      rgb(217 243 245 / 0.5) 100%
+    );
+    box-shadow: var(--shadow-soft), inset 0 1px 0 rgb(255 255 255 / 0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    overflow: hidden;
+    border-radius: 999px;
+    padding: 0.9rem 1.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+    transition:
+      transform 0.35s var(--ease-silk),
+      box-shadow 0.35s var(--ease-silk),
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease,
+      filter 0.3s ease;
+  }
+
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      110deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.35) 50%,
+      transparent 70%
+    );
+    transform: translateX(-130%);
+    transition: transform 0.8s var(--ease-silk);
+    pointer-events: none;
+  }
+
+  .btn:hover::after,
+  .btn:focus-visible::after {
+    transform: translateX(130%);
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  .btn-primary {
+    border: 1px solid rgb(255 255 255 / 0.34);
+    background-image: linear-gradient(
+      135deg,
+      #2470e0 0%,
+      #1a5fc4 52%,
+      #0d6e7b 112%
+    );
+    color: #ffffff;
+    box-shadow:
+      0 18px 34px -18px rgb(26 95 196 / 0.78),
+      inset 0 1px 0 rgb(255 255 255 / 0.32);
+  }
+
+  .btn-primary:hover {
+    box-shadow:
+      0 26px 46px -18px rgb(26 95 196 / 0.82),
+      inset 0 1px 0 rgb(255 255 255 / 0.36);
+    filter: saturate(1.05) brightness(1.03);
+  }
+
+  .btn-secondary {
+    border: 1px solid color-mix(in srgb, var(--color-gold) 28%, transparent);
+    background-color: rgb(255 255 255 / 0.74);
+    color: var(--color-gold-deep);
+    box-shadow:
+      0 14px 30px -22px rgb(7 45 67 / 0.42),
+      inset 0 1px 0 rgb(255 255 255 / 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .btn-secondary:hover {
+    border-color: color-mix(in srgb, var(--color-sage) 55%, transparent);
+    background-color: rgb(255 255 255 / 0.94);
+    color: var(--color-sage-deep);
+    box-shadow:
+      0 20px 38px -22px rgb(7 45 67 / 0.46),
+      inset 0 1px 0 rgb(255 255 255 / 0.95);
+  }
+
+  .btn-sm {
+    gap: 0.5rem;
+    padding: 0.68rem 1.2rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.2em;
+  }
+
+  .btn-lg {
+    gap: 0.75rem;
+    padding: 1.05rem 2.2rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.28em;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
    Small, reusable visual helpers
    ───────────────────────────────────────────────────────────────────────────── */
 @layer utilities {
   .wash-sage {
-    background-image: radial-gradient(
-      60% 55% at 50% 0%,
-      rgb(155 175 152 / 0.2),
-      transparent 72%
-    );
+    background-image:
+      radial-gradient(58% 58% at 50% 0%, rgb(62 198 201 / 0.2), transparent 70%),
+      radial-gradient(42% 42% at 88% 16%, rgb(47 128 237 / 0.1), transparent 72%);
   }
 
   .wash-gold {
     background-image: radial-gradient(
       55% 55% at 50% 50%,
-      rgb(198 167 106 / 0.16),
+      rgb(47 128 237 / 0.14),
       transparent 72%
     );
+  }
+
+  .wash-luminous {
+    background-image:
+      radial-gradient(62% 55% at 12% 6%, rgb(62 198 201 / 0.22), transparent 70%),
+      radial-gradient(52% 52% at 90% 86%, rgb(47 128 237 / 0.16), transparent 72%);
   }
 
   .paper-sheen {
     background-image: linear-gradient(
       135deg,
-      rgb(255 253 248 / 0.9) 0%,
-      rgb(243 238 228 / 0.55) 45%,
-      rgb(255 253 248 / 0.85) 100%
+      rgb(255 255 255 / 0.92) 0%,
+      rgb(227 244 247 / 0.6) 45%,
+      rgb(255 255 255 / 0.88) 100%
     );
+  }
+
+  .text-gradient {
+    color: var(--color-ink);
+  }
+
+  @supports (-webkit-background-clip: text) or (background-clip: text) {
+    .text-gradient {
+      background-image: linear-gradient(
+        112deg,
+        var(--color-ink) 0%,
+        var(--color-sage-deep) 48%,
+        var(--color-gold-deep) 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
   }
 
   .text-shadow-soft {
@@ -205,6 +386,15 @@ html.invitation-locked body {
 
   .safe-bottom {
     padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 
   .cover-rise {

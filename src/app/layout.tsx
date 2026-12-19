@@ -20,7 +20,7 @@ const jost = Jost({
   fallback: ["Avenir Next", "Segoe UI", "sans-serif"],
 });
 
-/** Expose the configured Elegant Botanical palette to the CSS design tokens. */
+/** Expose the configured Aqua Splash & Luminous Blue palette to the CSS design tokens. */
 const themeStyle = {
   "--invitation-background": invitation.theme.colors.background,
   "--invitation-primary": invitation.theme.colors.primary,

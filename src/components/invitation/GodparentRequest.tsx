@@ -1,11 +1,20 @@
 "use client";
 
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { Check, Heart, X } from "lucide-react";
 import type { InvitationBaby, InvitationConfig } from "@/types/invitation";
 import type { Recipient } from "@/types/recipient";
 import { getGodparentRoleLabel } from "@/lib/recipients";
+import { silk } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 import {
   createResponseId,
   submitGodparentResponse,
@@ -13,26 +22,22 @@ import {
   type GodparentResponsePayload,
   type GodparentResponseValue,
 } from "@/lib/godparentResponse";
-import { Sprig } from "@/components/ui/Botanical";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Monogram } from "@/components/ui/Monogram";
 import { OrnamentDivider } from "@/components/ui/Ornament";
+import { Reveal } from "@/components/ui/Reveal";
+import { SectionAmbience } from "@/components/ui/Ambience";
 
 interface GodparentRequestProps {
   invitation: InvitationConfig;
   recipient: Recipient;
 }
 
-const silk = [0.22, 1, 0.36, 1] as const;
-
 type DeliveryState = GodparentDeliveryStatus | "idle" | "sending";
 
-const primaryActionClassName =
-  "inline-flex items-center justify-center rounded-full border border-gold-deep/20 bg-gold px-6 py-3 text-[0.6rem] font-medium uppercase tracking-[0.22em] text-[#2f332e] shadow-[0_16px_30px_-16px_rgba(168,135,74,0.7)] transition-[background-color,color,transform] duration-300 hover:-translate-y-0.5 hover:bg-gold-deep hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2";
-
-const secondaryActionClassName =
-  "inline-flex items-center justify-center rounded-full border border-sage/30 bg-paper/60 px-6 py-3 text-[0.6rem] font-medium uppercase tracking-[0.22em] text-sage-deep transition-[background-color,border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-sage/50 hover:bg-sage-soft/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50 focus-visible:ring-offset-2";
+const primaryActionClassName = "btn btn-primary";
+const secondaryActionClassName = "btn btn-secondary";
 
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);
@@ -41,6 +46,10 @@ function subscribe(callback: () => void) {
     window.removeEventListener("storage", callback);
     window.removeEventListener("godparent-response-change", callback);
   };
+}
+
+function subscribeNoop() {
+  return () => {};
 }
 
 function buildResponseMailto(
@@ -78,23 +87,26 @@ function DeliveryNote({
       "Your answer is saved on this device. The family will confirm with you directly.",
   };
 
+  const failed = state === "failed";
+
   return (
     <div className="mt-5" aria-live="polite">
       <p
-        className={
-          state === "failed"
-            ? "text-[0.72rem] leading-relaxed text-gold-deep"
-            : "text-[0.72rem] leading-relaxed text-muted"
-        }
+        className={cn(
+          "mx-auto max-w-sm rounded-2xl border px-4 py-2.5 text-[0.78rem] leading-relaxed",
+          failed
+            ? "border-gold/30 bg-gold-soft/55 text-gold-deep"
+            : "border-sage/30 bg-sage-soft/50 text-sage-deep",
+        )}
       >
         {messages[state]}
       </p>
 
-      {state === "failed" ? (
+      {failed ? (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-2 text-[0.6rem] font-medium uppercase tracking-[0.24em] text-sage-deep underline decoration-sage/40 underline-offset-4 transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50 focus-visible:ring-offset-2"
+          className="mt-3 text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-gold-deep underline decoration-gold/40 underline-offset-4 transition-colors hover:text-ink"
         >
           Try again
         </button>
@@ -126,81 +138,82 @@ function ResponseDialog({
   onRetry,
   onClose,
 }: ResponseDialogProps) {
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
+  const accepted = answer === "accepted";
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4 py-8 backdrop-blur-sm"
+    <motion.div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-abyss/55 px-4 py-8 backdrop-blur-md"
       onClick={onClose}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25, ease: silk }}
     >
-      <div
+      <motion.div
         role="dialog"
         aria-modal="true"
         aria-labelledby="godparent-response-title"
         onClick={(event) => event.stopPropagation()}
-        className="relative max-h-full w-full max-w-md overflow-y-auto rounded-[1.75rem] border border-gold/25 bg-paper px-6 py-8 text-center shadow-[0_30px_80px_-40px_rgba(52,56,50,0.55)] sm:px-9"
+        initial={{ opacity: 0, y: 26, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 16, scale: 0.97 }}
+        transition={{ duration: 0.5, ease: silk }}
+        className="glass-card relative max-h-full w-full max-w-md overflow-y-auto rounded-[2rem] bg-paper px-6 py-9 text-center shadow-lift sm:px-9"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-3 text-2xl leading-none text-sage/50 transition-colors hover:text-sage-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50 focus-visible:ring-offset-2"
+          className="absolute right-4 top-4 grid size-9 place-items-center rounded-full border border-sage/25 bg-paper/80 text-muted transition-all duration-300 hover:rotate-90 hover:border-sage/50 hover:text-ink"
         >
-          &times;
+          <X aria-hidden="true" className="size-4" strokeWidth={1.8} />
         </button>
 
-        {answer === "accepted" ? (
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-gold/55 to-transparent"
+        />
+
+        {accepted ? (
           <>
-            <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-sage-soft/70 text-sage-deep">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.6}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-8"
-              >
-                <path d="m4.5 12.5 4.5 4.5L19.5 6.5" />
-              </svg>
+            <span className="mx-auto grid size-16 place-items-center rounded-full bg-[linear-gradient(135deg,#3EC6C9_0%,#2F80ED_100%)] text-white shadow-[0_18px_34px_-16px_rgba(47,128,237,0.75)]">
+              <Check aria-hidden="true" className="size-8" strokeWidth={1.8} />
             </span>
 
             <p
               id="godparent-response-title"
-              className="mt-6 font-display text-2xl leading-tight text-ink text-balance"
+              className="mt-6 font-display text-[2rem] leading-tight text-ink text-balance"
             >
               Thank you for saying yes.
             </p>
 
-            <p className="mt-3 text-[0.9rem] leading-relaxed text-sage-deep">
+            <p className="mt-3 text-[0.92rem] leading-7 text-sage-deep">
               You will be a wonderful {roleLabel} to {baby.firstName}. We are so
               grateful you will be celebrating with us.
             </p>
           </>
         ) : (
           <>
-            <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-ivory-deep text-sage-deep/80">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.6}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-8"
-              >
-                <path d="M12 20s-7-4.4-7-9.2A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.8C19 15.6 12 20 12 20Z" />
-              </svg>
+            <span className="mx-auto grid size-16 place-items-center rounded-full bg-sage-soft/75 text-sage-deep">
+              <Heart aria-hidden="true" className="size-7" strokeWidth={1.6} />
             </span>
 
             <p
               id="godparent-response-title"
-              className="mt-6 font-display text-2xl leading-tight text-ink text-balance"
+              className="mt-6 font-display text-[2rem] leading-tight text-ink text-balance"
             >
               Thank you for considering it.
             </p>
 
-            <p className="mt-3 text-[0.9rem] leading-relaxed text-sage-deep">
+            <p className="mt-3 text-[0.92rem] leading-7 text-sage-deep">
               We completely understand, and we are still so glad you are part of{" "}
               {baby.firstName}&apos;s life.
             </p>
@@ -224,11 +237,11 @@ function ResponseDialog({
           </a>
         ) : null}
 
-        <p className="mt-6 text-[0.62rem] uppercase tracking-[0.28em] text-muted">
+        <p className="mt-7 text-[0.6rem] font-medium uppercase tracking-[0.28em] text-muted">
           With love, {signature}
         </p>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
@@ -239,6 +252,13 @@ export function GodparentRequest({
   const { baby, closing, godparentInvitation } = invitation;
   const roleLabel = getGodparentRoleLabel(recipient.role);
   const contactEmail = godparentInvitation.response.contactEmail.trim();
+
+  // Render the portal only after hydration so server and client markup match.
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
 
   // Check localStorage for previous response safely with useSyncExternalStore
   const getSnapshot = useCallback(() => {
@@ -258,7 +278,7 @@ export function GodparentRequest({
     () => false,
   );
 
-  // Track response type for modal state
+  // Answer currently shown in the confirmation dialog (null = closed)
   const [responseType, setResponseType] =
     useState<GodparentResponseValue | null>(null);
 
@@ -268,8 +288,10 @@ export function GodparentRequest({
   // Kept so a failed delivery can be retried with the same idempotency key
   const lastPayload = useRef<GodparentResponsePayload | null>(null);
 
-  // When response is stored, buttons should be hidden and modal shown
-  const showButtons = !hasStoredResponse && responseType === null;
+  const dialogOpen = responseType !== null;
+  const showButtons = !hasStoredResponse && !dialogOpen;
+
+  const closeDialog = useCallback(() => setResponseType(null), []);
 
   // Handle button click - store locally, then send to the spreadsheet
   const handleResponse = (value: GodparentResponseValue) => {
@@ -312,32 +334,12 @@ export function GodparentRequest({
     <section
       id="special-request"
       aria-labelledby="special-request-title"
-      className="relative overflow-hidden border-y border-gold/15 bg-[linear-gradient(180deg,var(--color-ivory-deep)_0%,var(--color-ivory)_100%)] py-20 sm:py-28 lg:py-32"
+      className="relative overflow-hidden border-y border-white/60 bg-[linear-gradient(180deg,var(--color-ivory)_0%,var(--color-ivory-deep)_100%)] py-20 sm:py-28 lg:py-32"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div className="absolute left-1/2 top-1/2 h-[34rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-t-[15rem] border border-sage/15 sm:h-[40rem] sm:w-[34rem]" />
-        <div className="absolute left-1/2 top-1/2 h-[31rem] w-[25rem] -translate-x-1/2 -translate-y-1/2 rounded-t-[14rem] border border-gold/10 sm:h-[37rem] sm:w-[31rem]" />
-        <div className="absolute left-1/2 top-1/2 size-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sage/10 blur-3xl" />
-        <Sprig className="absolute -left-10 bottom-0 h-64 w-40 rotate-[22deg] text-sage/30 sm:left-4 sm:h-72 sm:w-44" />
-        <Sprig
-          mirrored
-          className="absolute -right-10 top-0 h-64 w-40 -rotate-12 text-sage/25 sm:right-4 sm:h-72 sm:w-44"
-        />
-        <span className="absolute left-[18%] top-[24%] size-1 rounded-full bg-gold/40" />
-        <span className="absolute bottom-[22%] right-[16%] size-1.5 rounded-full bg-sage/50" />
-      </div>
+      <SectionAmbience variant="duo" />
 
       <Container className="relative">
-        <motion.div
-          className="mx-auto max-w-2xl text-center"
-          initial={{ opacity: 0, y: 28, filter: "blur(4px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.9, ease: silk }}
-        >
+        <Reveal className="mx-auto max-w-2xl text-center">
           <Monogram
             letters={baby.monogram}
             className="mx-auto size-14 text-xl"
@@ -347,84 +349,77 @@ export function GodparentRequest({
 
           <h2
             id="special-request-title"
-            className="mt-5 font-display text-[2.55rem] leading-[1.02] text-ink text-balance sm:text-5xl"
+            className="mt-5 font-display text-[clamp(2.4rem,6vw,3.25rem)] leading-[1.02] tracking-[-0.02em] text-ink text-balance"
           >
             Dear {recipient.name},
           </h2>
 
           {recipient.personalizedMessage ? (
-            <p className="mx-auto mt-6 max-w-lg rounded-2xl border border-sage/25 bg-sage-soft/45 px-5 py-4 font-display text-lg italic leading-relaxed text-sage-deep">
+            <p className="glass-card mx-auto mt-6 max-w-lg rounded-[1.6rem] px-6 py-4 font-display text-lg italic leading-relaxed text-sage-deep">
               {recipient.personalizedMessage}
             </p>
           ) : null}
 
-          <p className="mx-auto mt-7 max-w-xl text-[0.95rem] leading-8 text-ink/75">
+          <p className="mx-auto mt-7 max-w-xl text-[0.95rem] leading-8 text-muted">
             {godparentInvitation.request}
           </p>
+        </Reveal>
 
-          <div className="relative mx-auto mt-9 max-w-xl overflow-hidden rounded-[2rem] border border-gold/25 bg-paper/80 px-6 py-8 shadow-soft sm:px-9 sm:py-10">
+        <Reveal delay={0.08}>
+          <div className="glass-card relative mx-auto mt-10 max-w-xl overflow-hidden rounded-[2rem] px-6 py-9 sm:px-10 sm:py-11">
             <span
               aria-hidden="true"
-              className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent"
+              className="absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-gold/55 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full bg-sage/18 blur-3xl"
             />
 
-            <p className="font-display text-[2rem] leading-tight text-ink text-balance sm:text-4xl">
+            <p className="relative text-center font-display text-[2.1rem] leading-[1.08] text-ink text-balance sm:text-[2.55rem]">
               Will you be my{" "}
-              <span className="italic text-sage-deep">{roleLabel}</span>?
+              <span className="text-gradient italic">{roleLabel}</span>?
             </p>
 
             {showButtons ? (
               // Show interactive buttons only if no stored response
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
+              <div className="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 <button
                   type="button"
                   onClick={() => handleResponse("accepted")}
-                  className={`gap-2 ${primaryActionClassName}`}
+                  className={primaryActionClassName}
                 >
-                  <svg
+                  <Check
                     aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
+                    className="relative size-3.5"
                     strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="size-3.5"
-                  >
-                    <path d="m5 13 4 4L19 6" />
-                  </svg>
-                  Yes, I would be honored
+                  />
+                  <span className="relative">Yes, I would be honored</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleResponse("declined")}
-                  className={`gap-2 ${secondaryActionClassName}`}
+                  className={secondaryActionClassName}
                 >
-                  <svg
+                  <X
                     aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="size-3.5"
-                  >
-                    <path d="M6 6l12 12M18 6 6 18" />
-                  </svg>
-                  Sorry, I cannot accept
+                    className="relative size-3.5"
+                    strokeWidth={1.8}
+                  />
+                  <span className="relative">Sorry, I cannot accept</span>
                 </button>
               </div>
-            ) : responseType === null ? (
+            ) : !dialogOpen && hasStoredResponse ? (
               // Show thank you message when a response is already stored
-              <div>
-                <p className="mt-4 text-[0.62rem] leading-relaxed text-sage-deep">
-                  Thank you for considering this special role in{" "}
-                  {baby.firstName}&apos;s life.
+              <div className="relative mt-7">
+                <p className="inline-flex items-center gap-2 rounded-full border border-sage/30 bg-sage-soft/55 px-4 py-1.5 text-[0.58rem] font-semibold uppercase tracking-[0.24em] text-sage-deep">
+                  <Check aria-hidden="true" className="size-3.5" />
+                  Response recorded
                 </p>
-                <p className="mt-2 text-[0.55rem] uppercase tracking-[0.3em] text-muted">
-                  Your response has been recorded.
+                <p className="mt-4 text-[0.88rem] leading-relaxed text-muted">
+                  Thank you for considering this special role in{" "}
+                  {baby.firstName}&apos;s life. Your response has been saved.
                 </p>
 
                 {delivery === "failed" ? (
@@ -435,8 +430,8 @@ export function GodparentRequest({
 
             {contactEmail ? (
               // Show mailto response options
-              <div>
-                <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+              <div className="relative">
+                <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                   <a
                     href={buildResponseMailto(
                       contactEmail,
@@ -447,7 +442,9 @@ export function GodparentRequest({
                     )}
                     className={primaryActionClassName}
                   >
-                    {godparentInvitation.response.acceptLabel}
+                    <span className="relative">
+                      {godparentInvitation.response.acceptLabel}
+                    </span>
                   </a>
                   <a
                     href={buildResponseMailto(
@@ -459,46 +456,57 @@ export function GodparentRequest({
                     )}
                     className={secondaryActionClassName}
                   >
-                    {godparentInvitation.response.declineLabel}
+                    <span className="relative">
+                      {godparentInvitation.response.declineLabel}
+                    </span>
                   </a>
                 </div>
 
-                <p className="mt-4 text-[0.62rem] leading-relaxed text-muted">
+                <p className="mt-4 text-[0.74rem] leading-relaxed text-muted">
                   {godparentInvitation.response.note}
                 </p>
               </div>
             ) : null}
           </div>
+        </Reveal>
 
-          <OrnamentDivider className="my-8" />
+        <Reveal delay={0.12}>
+          <div className="mx-auto mt-8 max-w-xl text-center">
+            <OrnamentDivider className="my-8" />
 
-          <p className="mx-auto max-w-lg font-display text-[1.2rem] italic leading-relaxed text-sage-deep sm:text-[1.35rem]">
-            {godparentInvitation.closing}
-          </p>
+            <p className="mx-auto max-w-lg font-display text-[1.3rem] italic leading-relaxed text-sage-deep sm:text-[1.45rem]">
+              {godparentInvitation.closing}
+            </p>
 
-          <p className="mt-6 text-[0.55rem] uppercase tracking-[0.3em] text-muted">
-            With love, {closing.signature}
-          </p>
-        </motion.div>
+            <p className="mt-6 text-[0.58rem] font-medium uppercase tracking-[0.3em] text-muted">
+              With love, {closing.signature}
+            </p>
+          </div>
+        </Reveal>
       </Container>
 
       {/*
         The dialog is portalled to <body> so the section's animated
         transform/filter cannot trap its fixed positioning.
       */}
-      {responseType !== null
+      {mounted
         ? createPortal(
-            <ResponseDialog
-              answer={responseType}
-              baby={baby}
-              recipient={recipient}
-              roleLabel={roleLabel}
-              signature={closing.signature}
-              contactEmail={contactEmail}
-              delivery={delivery}
-              onRetry={retryDelivery}
-              onClose={() => setResponseType(null)}
-            />,
+            <AnimatePresence>
+              {responseType !== null ? (
+                <ResponseDialog
+                  key="godparent-response-dialog"
+                  answer={responseType}
+                  baby={baby}
+                  recipient={recipient}
+                  roleLabel={roleLabel}
+                  signature={closing.signature}
+                  contactEmail={contactEmail}
+                  delivery={delivery}
+                  onRetry={retryDelivery}
+                  onClose={closeDialog}
+                />
+              ) : null}
+            </AnimatePresence>,
             document.body,
           )
         : null}

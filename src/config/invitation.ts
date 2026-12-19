@@ -59,11 +59,11 @@ export const invitation = {
     endsAt: "2027-01-03T17:00:00+08:00",
     timeZone: "Asia/Manila",
     ceremonyTimeLabel: "02:00 in the afternoon",
-    receptionTimeLabel: "3:00 afternoon",
+    receptionTimeLabel: "03:00 PM in the afternoon",
     church: {
       name: "Our Lady of Lourdes Parish",
       image: "/images/our-lady-of-lourdes-parish.jpeg",
-      addressLines: ["123 Cathedral Lane", "Quezon City, Metro Manila 1100"],
+      addressLines: [""],
       mapsUrl:
         "https://www.google.com/maps/place/Our+Lady+Of+Lourdes+Parish/@11.202924,124.9983004,16z/data=!4m10!1m2!2m1!1sour+lady+of+lourdes+parish+vng!3m6!1s0x33087703c48bd975:0x903d8871f8c6a23d!8m2!3d11.206525!4d124.9991567!15sCh5vdXIgbGFkeSBvZiBsb3VyZGVzIHBhcmlzaCB2bmdaICIeb3VyIGxhZHkgb2YgbG91cmRlcyBwYXJpc2ggdm5nkgEPY2F0aG9saWNfY2h1cmNomgEkQ2hkRFNVaE5NRzluUzBWSlEwRm5TVU5TYVRkRWNXbG5SUkFC4AEA-gEECAAQFA!16s%2Fg%2F1tk6y04l?entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D",
       description: "Holy Mass at Our Lady of Lourdes Parish, followed by a garden reception at The Garden Room at Casa Verde.",
@@ -71,10 +71,10 @@ export const invitation = {
     reception: {
       name: "Zacky's Events Place",
       image: "/images/zp-logo.jpg",
-      addressLines: ["88 Acacia Avenue", "Quezon City, Metro Manila 1112"],
+      addressLines: [""],
       mapsUrl:
         "https://www.google.com/maps/place/Zacky%E2%80%99s+Event+Place/@11.2081905,124.9951703,17z/data=!4m14!1m7!3m6!1s0x330877003b517203:0x206d7aa8efce2c64!2sZacky%E2%80%99s+Event+Place!8m2!3d11.2081905!4d124.9977452!16s%2Fg%2F11wfx0n_20!3m5!1s0x330877003b517203:0x206d7aa8efce2c64!8m2!3d11.2081905!4d124.9977452!16s%2Fg%2F11wfx0n_20?entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D",
-      description: "Garden reception celebrating the christening of Adreil Eiden.",
+      description: "Villa reception celebrating the christening of Adreil Eiden.",
     },
     ceremony: {
       name: "Our Lady of Lourdes Parish",
@@ -122,7 +122,7 @@ export const invitation = {
       { name: "Rhea Chariz Japson" },
       { name: "Princess Calipara" },
       { name: "Mary Joyce Oclarit" },
-      { name: "Ma La Rhaine Butts" },
+      { name: "Ma La Rhaine Vacal" },
       { name: "Windie Velarde" },
     ],
   },
@@ -145,14 +145,14 @@ export const invitation = {
   },
 
   theme: {
-    name: "Elegant Botanical",
+    name: "Aqua Splash & Luminous Blue",
     colors: {
-      background: "#FAF8F2",
-      primary: "#9BAF98",
-      secondary: "#E8EBDD",
-      accent: "#C6A76A",
-      text: "#343832",
-      muted: "#85877F",
+      background: "#F2FAFB",
+      primary: "#3EC6C9",
+      secondary: "#D9F3F5",
+      accent: "#2F80ED",
+      text: "#0F2C3A",
+      muted: "#4E6D7A",
     },
   },
 

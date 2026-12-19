@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Music2, Pause, VolumeX } from "lucide-react";
 import type { InvitationMusic } from "@/types/invitation";
+import { silk } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface MusicPlayerProps {
@@ -29,6 +30,27 @@ export function MusicPlayer({ music, visible }: MusicPlayerProps) {
     return () => {
       audio?.pause();
     };
+  }, []);
+
+  // Try to autoplay on mount; if the browser blocks it, the user can
+  // always use the control button.  We track an "interacted" flag so
+  // the ARIA label updates after the first user gesture.
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    // Attempt autoplay — most browsers require a user gesture,
+    // but we try immediately so the UI can fall back gracefully.
+    const played = audio.play();
+    if (played instanceof Promise) {
+      played.catch(() => {
+        // Autoplay was prevented; enable the UI for the user to start.
+        setInteracted(true);
+      });
+    } else {
+      // Synchronous success (rare — some browsers allow it).
+      setPlaying(true);
+    }
   }, []);
 
   async function togglePlayback() {
@@ -75,10 +97,10 @@ export function MusicPlayer({ music, visible }: MusicPlayerProps) {
       <AnimatePresence>
         {visible ? (
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            initial={{ opacity: 0, y: 18, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: 0.6, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, y: 12, scale: 0.94 }}
+            transition={{ duration: 0.65, delay: 0.45, ease: silk }}
             className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6"
           >
             <button
@@ -88,43 +110,45 @@ export function MusicPlayer({ music, visible }: MusicPlayerProps) {
               aria-label={accessibleLabel}
               title={`${music.title} — ${music.artist}`}
               className={cn(
-                "group flex min-h-11 items-center gap-2.5 rounded-full border border-gold/30 bg-paper/90 p-1.5 pr-1.5 shadow-soft backdrop-blur-md transition-all duration-300 sm:pr-4",
-                "hover:-translate-y-0.5 hover:border-gold/55 hover:shadow-lift",
+                "group flex min-h-12 items-center gap-3 rounded-full border border-white/70 bg-[linear-gradient(155deg,rgba(255,255,255,.94),rgba(217,243,245,.82))] p-1.5 pr-1.5 shadow-lift backdrop-blur-xl transition-all duration-300 sm:pr-5",
+                "hover:-translate-y-0.5 hover:border-sage/50 hover:shadow-[0_26px_50px_-24px_rgba(7,45,67,.55)]",
                 "focus-visible:-translate-y-0.5",
               )}
             >
-              <span
-                className={cn(
-                  "grid size-9 shrink-0 place-items-center rounded-full transition-colors duration-300",
-                  playing
-                    ? "bg-sage-deep text-ivory"
-                    : "bg-sage text-ivory group-hover:bg-sage-deep",
-                )}
-              >
-                {unavailable ? (
-                  <VolumeX
-                    aria-hidden="true"
-                    className="size-3.5"
-                    strokeWidth={1.8}
-                  />
-                ) : playing ? (
-                  <Pause
-                    aria-hidden="true"
-                    className="size-3.5"
-                    fill="currentColor"
-                    strokeWidth={0}
-                  />
-                ) : (
-                  <Music2
-                    aria-hidden="true"
-                    className="size-3.5"
-                    strokeWidth={1.6}
-                  />
-                )}
+              <span className="relative grid size-9 shrink-0 place-items-center rounded-full">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-0 rounded-full bg-[linear-gradient(135deg,#3EC6C9_0%,#2F80ED_62%,#1A5FC4_100%)] shadow-[0_10px_20px_-10px_rgba(47,128,237,.85)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105",
+                    playing && "animate-glow",
+                  )}
+                />
+                <span className="relative text-white">
+                  {unavailable ? (
+                    <VolumeX
+                      aria-hidden="true"
+                      className="size-4"
+                      strokeWidth={1.8}
+                    />
+                  ) : playing ? (
+                    <Pause
+                      aria-hidden="true"
+                      className="size-4"
+                      fill="currentColor"
+                      strokeWidth={0}
+                    />
+                  ) : (
+                    <Music2
+                      aria-hidden="true"
+                      className="size-4"
+                      strokeWidth={1.8}
+                    />
+                  )}
+                </span>
               </span>
 
               <span className="hidden min-w-0 text-left sm:block">
-                <span className="flex items-center gap-1.5 text-[0.48rem] uppercase tracking-[0.22em] text-muted">
+                <span className="flex items-center gap-1.5 text-[0.5rem] font-semibold uppercase tracking-[0.24em] text-sage-deep">
                   {playing ? (
                     <>
                       <Equalizer />
@@ -136,7 +160,7 @@ export function MusicPlayer({ music, visible }: MusicPlayerProps) {
                     <span>Background music</span>
                   )}
                 </span>
-                <span className="mt-0.5 block max-w-[9.5rem] truncate text-[0.68rem] leading-tight text-ink">
+                <span className="mt-0.5 block max-w-[9.5rem] truncate text-[0.72rem] leading-tight text-ink">
                   {unavailable ? "Tap to try again" : music.title}
                 </span>
               </span>
@@ -164,7 +188,7 @@ function Equalizer() {
       {[0, 1, 2].map((bar) => (
         <span
           key={bar}
-          className="h-full w-[2px] origin-bottom animate-equalize rounded-full bg-gold-deep/70"
+          className="h-full w-[2px] origin-bottom animate-equalize rounded-full bg-[linear-gradient(180deg,#3EC6C9,#2F80ED)]"
           style={{
             animationDelay: `${bar * 130}ms`,
             animationDuration: `${760 + bar * 120}ms`,

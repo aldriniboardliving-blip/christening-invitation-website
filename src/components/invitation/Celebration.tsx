@@ -1,42 +1,80 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { ChevronDown } from "lucide-react";
 import Image from "next/image";
-import { cn } from "@/lib/utils";
+import { CalendarPlus, Clock, MapPin, Navigation } from "lucide-react";
+import type { InvitationConfig } from "@/types/invitation";
 import { Container } from "@/components/ui/Container";
-import { Eyebrow } from "@/components/ui/Eyebrow";
-import { Monogram } from "@/components/ui/Monogram";
 import { OrnamentDivider } from "@/components/ui/Ornament";
-import { Sprig } from "@/components/ui/Botanical";
-import { LeafMark } from "@/components/ui/Ornament";
+import { Reveal } from "@/components/ui/Reveal";
+import { SectionAmbience } from "@/components/ui/Ambience";
+import { SectionHeading } from "@/components/ui/SectionHeading";
 
-export function Celebration({ invitation }: { invitation: import("@/types/invitation").InvitationConfig }) {
-  const [tab, setTab] = useState<'ceremony' | 'reception'>('ceremony');
-  const reducedMotion = useReducedMotion() ?? false;
+interface CelebrationProps {
+  invitation: InvitationConfig;
+}
 
+interface VenueDetail {
+  key: "ceremony" | "reception";
+  eyebrow: string;
+  name: string;
+  image: string;
+  time: string;
+  address: string;
+  description: string;
+  mapsUrl: string;
+}
+
+function formatAddress(addressLines: readonly string[] | undefined) {
+  if (!addressLines || addressLines.length === 0) return "Address to Be Announced";
+  return addressLines.join(" · ");
+}
+
+function toICalStamp(date: Date) {
+  return date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+}
+
+export function Celebration({ invitation }: CelebrationProps) {
   const { event } = invitation;
 
-  const handleTabClick = (newTab: 'ceremony' | 'reception') => {
-    setTab(newTab);
-  };
+  const ceremonyTime = event.ceremony?.time ?? event.ceremonyTimeLabel;
+  const receptionTime = event.reception?.time ?? event.receptionTimeLabel;
 
-  // Helper to format address from addressLines
-  const formatAddress = (addressLines: readonly string[] | undefined) => {
-    if (!addressLines || addressLines.length === 0) return "Address to Be Announced";
-    return addressLines.join(" · ");
-  };
+  const venues: VenueDetail[] = [
+    {
+      key: "ceremony",
+      eyebrow: "The Holy Ceremony",
+      name: event.church?.name ?? "Church Name to Be Announced",
+      image: event.church?.image ?? "/images/church-placeholder.jpg",
+      time: ceremonyTime,
+      address: formatAddress(event.church?.addressLines),
+      description:
+        event.church?.description ??
+        "With grateful hearts, we would be honored if you would join us.",
+      mapsUrl: event.church?.mapsUrl ?? "",
+    },
+    {
+      key: "reception",
+      eyebrow: "The Celebration",
+      name: event.reception?.name ?? "Reception Venue to Be Announced",
+      image: event.reception?.image ?? "/images/venue-placeholder.jpg",
+      time: receptionTime,
+      address: formatAddress(event.reception?.addressLines),
+      description:
+        event.reception?.description ??
+        "Your presence, guidance, and love would mean more to our family.",
+      mapsUrl: event.reception?.mapsUrl ?? "",
+    },
+  ];
 
-  const ceremonyAddressLines = event.church?.addressLines;
-  const receptionAddressLines = event.reception?.addressLines;
-
-  // iCal dates
-  const startDate = new Date("2027-01-03T14:00:00+08:00");
-  const endDate = new Date("2027-01-03T17:00:00+08:00");
-
-  const buildICal = (title: string, location: string) => {
-    const ical = [
+  function handleAddToCalendar() {
+    const location = `${event.church?.name ?? ""}${
+      event.church?.mapsUrl ? ` - ${event.church.mapsUrl}` : ""
+    }`;
+    const startDate = new Date(event.startsAt);
+    const endDate = event.endsAt
+      ? new Date(event.endsAt)
+      : new Date(startDate.getTime() + 3 * 60 * 60 * 1000);
+    const lines = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
       "PRODID:-//Adreil Christening//EN",
@@ -44,286 +82,136 @@ export function Celebration({ invitation }: { invitation: import("@/types/invita
       "METHOD:PUBLISH",
       "BEGIN:VEVENT",
       `UID:adreil-christening-${Date.now()}`,
-      `DTSTAMP:${new Date().toISOString()}`,
-      `DTSTART:${startDate.toISOString().replace(/[-:]/g, "").split(".")[0]}`,
-      `DTEND:${endDate.toISOString().replace(/[-:]/g, "").split(".")[0]}`,
-      `SUMMARY:${title}`,
-      `DESCRIPTION:${invitation.event.calendarDescription}`,
+      `DTSTAMP:${toICalStamp(new Date())}`,
+      `DTSTART:${toICalStamp(startDate)}`,
+      `DTEND:${toICalStamp(endDate)}`,
+      `SUMMARY:${event.calendarTitle}`,
+      `DESCRIPTION:${event.calendarDescription}`,
       `LOCATION:${location}`,
       "END:VEVENT",
       "END:VCALENDAR",
     ];
-    return ical.join("\n");
-  };
+    const blob = new Blob([lines.join("\n")], { type: "text/calendar" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "christening.ics";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <section
       id="celebration"
       aria-labelledby="celebration-title"
-      className="relative overflow-hidden py-24 sm:py-28 lg:py-32 bg-[color:var(--color-ivory)]"
+      className="relative scroll-mt-8 overflow-hidden border-y border-white/60 bg-[linear-gradient(180deg,#ffffff_0%,var(--color-ivory)_42%,var(--color-ivory-deep)_100%)] py-24 sm:py-28 lg:py-32"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div className="absolute inset-0 wash-sage" />
-        <div className="absolute inset-0 top-0 left-0 bottom-0 right-0 wash-sage" />
-        <div className="absolute left-1/2 top-0 h-[34rem] w-[28rem] -translate-x-1/2 rounded-t-[15rem] border border-sage/15 sm:h-[40rem] sm:w-[34rem]" />
-        <div className="absolute left-1/2 top-1/2 h-[31rem] w-[25rem] -translate-x-1/2 -translate-y-1/2 rounded-t-[14rem] border border-gold/10 sm:h-[37rem] sm:w-[31rem]" />
-        <div className="absolute left-1/2 top-1/2 size-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sage/10 blur-3xl" />
-        <LeafMark className="absolute -left-10 bottom-0 h-64 w-40 rotate-[22deg] text-sage/30 sm:left-4 sm:h-72 sm:w-44" />
-        <LeafMark
-          className="absolute -right-10 top-0 h-64 w-40 -rotate-12 text-sage/25 sm:right-4 sm:h-72 sm:w-44"
-        />
-      </div>
+      <SectionAmbience variant="aqua" />
 
       <Container className="relative">
-        <motion.div
-          className="mx-auto max-w-2xl text-center"
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reducedMotion ? 0.01 : 0.9, ease: [0.22, 1, 0.36, 1] }}
-          whileHover={{ y: -4 }}
-          whileTap={{ y: 2 }}
-        >
-          <Eyebrow className="mt-7">The Celebration</Eyebrow>
+        <SectionHeading
+          id="celebration-title"
+          monogram={invitation.baby.monogram}
+          eyebrow="Save the Date"
+          title="The Celebration"
+          description="Two cherished gatherings, one blessed day. We would be delighted to have you join us for the Holy Ceremony and the reception that follows."
+        />
 
-          <h1
-            id="celebration-title"
-            className="mt-4 font-display text-[2.8rem] leading-[1.08] text-ink text-balance sm:text-4xl"
+        <div className="mt-14 grid grid-cols-1 gap-6 sm:mt-16 sm:grid-cols-2 lg:gap-8">
+          {venues.map((venue, index) => (
+            <Reveal key={venue.key} delay={0.08 * index} className="h-full">
+              <article className="glass-card group flex h-full flex-col overflow-hidden rounded-[2rem] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-lift">
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  <Image
+                    src={venue.image}
+                    alt={venue.name}
+                    fill
+                    sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 34rem"
+                    className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#072434]/75 via-[#072434]/15 to-transparent"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 ring-1 ring-inset ring-white/25"
+                  />
+                  <p className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-[0.54rem] font-semibold uppercase tracking-[0.26em] text-white shadow-soft backdrop-blur-md">
+                    <CalendarPlus aria-hidden="true" className="size-3" />
+                    {venue.eyebrow}
+                  </p>
+                  <h3 className="absolute inset-x-5 bottom-4 font-display text-[1.7rem] leading-[1.08] text-white text-balance sm:text-[1.9rem]">
+                    {venue.name}
+                  </h3>
+                </div>
+
+                <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-sage-soft/55 px-3.5 py-1.5 text-[0.58rem] font-medium uppercase tracking-[0.2em] text-sage-deep">
+                      <Clock aria-hidden="true" className="size-3.5" />
+                      {venue.time}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/20 bg-paper/70 px-3.5 py-1.5 text-[0.58rem] font-medium uppercase tracking-[0.2em] text-gold-deep">
+                      <MapPin aria-hidden="true" className="size-3.5" />
+                      {venue.key === "ceremony" ? "Ceremony" : "Reception"}
+                    </span>
+                  </div>
+
+                  <p className="mt-4 text-[0.88rem] leading-7 text-muted">
+                    {venue.address}
+                  </p>
+
+                  <p className="mt-3 text-[0.88rem] leading-7 text-muted">
+                    {venue.description}
+                  </p>
+
+                  <OrnamentDivider align="left" className="my-6" />
+
+                  <div className="mt-auto">
+                    {venue.mapsUrl ? (
+                      <a
+                        href={venue.mapsUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-secondary btn-sm group/dir"
+                      >
+                        <Navigation
+                          aria-hidden="true"
+                          className="size-3.5 transition-transform duration-300 group-hover/dir:-translate-y-0.5 group-hover/dir:translate-x-0.5"
+                          strokeWidth={1.8}
+                        />
+                        Get Directions
+                      </a>
+                    ) : (
+                      <p className="text-[0.78rem] leading-relaxed text-muted">
+                        Directions will be shared soon.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal delay={0.12} className="mt-12 flex flex-col items-center gap-4 text-center sm:mt-14">
+          <button
+            type="button"
+            onClick={handleAddToCalendar}
+            className="btn btn-primary btn-lg group"
           >
-            The Celebration
-          </h1>
-
-          <OrnamentDivider className="my-8" />
-
-          {/* <div className="mx-auto flex gap-2 sm:w-full sm:justify-center">
-            <button
-              type="button"
-              onClick={() => setTab("ceremony")}
-              className={cn(
-                "inline-flex items-center justify-center rounded-full border border-transparent bg-gold px-4 py-2.5 text-[0.6rem] font-medium uppercase tracking-[0.22em] text-[#2f332e] shadow-[0_16px_30px_-16px_rgba(168,135,74,0.7)] transition-[background-color,color,box-shadow] duration-300 hover:bg-gold-deep hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2",
-                tab === "ceremony"
-                  ? "border-sage/40 bg-sage-soft/60 text-sage-deep"
-                  : "border-gold-deep/20 bg-gold/90 text-[#2f332e]",
-              )}
-            >
-              The Holy Ceremony
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("reception")}
-              className={cn(
-                "inline-flex items-center justify-center rounded-full border border-transparent bg-gold px-4 py-2.5 text-[0.6rem] font-medium uppercase tracking-[0.22em] text-[#2f332e] shadow-[0_16px_30px_-16px_rgba(168,135,74,0.7)] transition-[background-color,color,box-shadow] duration-300 hover:bg-gold-deep hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2",
-                tab === "reception"
-                  ? "border-sage/40 bg-sage-soft/60 text-sage-deep"
-                  : "border-gold-deep/20 bg-gold/90 text-[#2f332e]",
-              )}
-            >
-              The Celebration
-            </button>
-          </div> */}
-
-          <p className="mx-auto mt-4 text-sm leading-relaxed text-gold-deep">
-            {" ".padEnd(1)}{" ".repeat(10)}
-          </p>
-
-          <div className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6">
-
-            {/* Ceremony Card */}
-            <article
-              key="ceremony"
-              className={cn(
-                "group rounded-[1.75rem] border border-gold/20 bg-paper/80 p-5 shadow-soft transition-all duration-300 hover:border-gold/30 hover:bg-paper/90",
-                reducedMotion ? "transition-none" : "",
-              )}
-            >
-              <div className="relative h-48 sm:h-56 overflow-hidden rounded-[1.25rem] mb-4">
-                <Image
-                  src={event.church?.image as string ?? "/images/church-placeholder.jpg"}
-                  alt={event.church?.name as string ?? "Church Name to Be Announced"}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  width={800}
-                  height={600}
-                />
-                {event.church?.mapsUrl ? (
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-[1.25rem] opacity-30 bg-gradient-to-t from-black/40 via-black/30 to-transparent"
-                  />
-                ) : (
-                  <p className="absolute inset-0 flex items-center justify-center text-[0.5rem] uppercase text-sage/50 text-center opacity-50">
-                    Map unavailable
-                  </p>
-                )}
-              </div>
-
-              <h2 className="font-display text-[1.5rem] leading-[1.1] text-ink text-balance">
-                {event.church?.name as string ?? "Church Name to Be Announced"}
-              </h2>
-
-              <p className="mt-2 text-[0.62rem] leading-relaxed text-sage-deep">
-                {event.church?.time as string ?? "2:00 pm in the afternoon"}
-              </p>
-
-              <p className="mt-3 text-[0.55rem] uppercase tracking-[0.28em] text-gold-deep">
-                The Holy Ceremony
-              </p>
-
-              {event.church?.mapsUrl ? (
-                <button
-                  type="button"
-                  onClick={() => window.open(event.church.mapsUrl as string, "_blank")}
-                  className="mt-3 inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2 text-[0.55rem] font-medium uppercase tracking-[0.2em] transition-colors duration-300 hover:bg-gold-deep hover:text-ivory disabled:opacity-50 disabled:pointer-events-none">
-                    <svg
-                      aria-hidden="true"
-                      className="size-3.5"
-                      strokeWidth={1.8}
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 6L8.59 2.93a1 1 0 011.71 0l4.58 4.33a1 1 0 010 1.72l-4.58 4.33a1 1 0 01-1.71 0L14 10l-1.47-3.67Z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    Get Directions
-                  </button>
-              ) : (
-                <p className="mt-3 text-[0.55rem] text-sage/60">
-                  Get Directions — maps URL not configured
-                </p>
-              )}
-
-              <OrnamentDivider className="my-4" />
-
-              <p className="text-[0.62rem] leading-relaxed text-sage-deep">
-                With grateful hearts, we would be honored if you would join us
-              </p>
-            </article>
-
-            {/* Reception Card */}
-            <article
-              key="reception"
-              className={cn(
-                "group rounded-[1.75rem] border border-gold/20 bg-paper/80 p-5 shadow-soft transition-all duration-300 hover:border-gold/30 hover:bg-paper/90",
-                reducedMotion ? "transition-none" : "",
-              )}
-            >
-              <div className="relative h-48 sm:h-56 overflow-hidden rounded-[1.25rem] mb-4">
-                <Image
-                  src={event.reception?.image as string ?? "/images/venue-placeholder.jpg"}
-                  alt={event.reception?.name as string ?? "Reception Venue to Be Announced"}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  width={800}
-                  height={600}
-                />
-                {event.reception?.mapsUrl ? (
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-[1.25rem] opacity-30 bg-gradient-to-t from-black/40 via-black/30 to-transparent"
-                  />
-                ) : (
-                  <p className="absolute inset-0 flex items-center justify-center text-[0.5rem] uppercase text-sage/50 text-center opacity-50">
-                    Map unavailable
-                  </p>
-                )}
-              </div>
-
-              <h2 className="font-display text-[1.5rem] leading-[1.1] text-ink text-balance">
-                {event.reception?.name as string ?? "Reception Venue to Be Announced"}
-              </h2>
-
-              <p className="mt-2 text-[0.62rem] leading-relaxed text-sage-deep">
-                {event.reception?.time as string ?? "3:00 pm in the afternoon"}
-              </p>
-
-              <p className="mt-3 text-[0.55rem] uppercase tracking-[0.28em] text-gold-deep">
-                The Celebration
-              </p>
-
-              {event.reception?.mapsUrl ? (
-                <button
-                  type="button"
-                  onClick={() => window.open(event.reception.mapsUrl as string, "_blank")}
-                  className="mt-3 inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2 text-[0.55rem] font-medium uppercase tracking-[0.2em] transition-colors duration-300 hover:bg-gold-deep hover:text-ivory disabled:opacity-50 disabled:pointer-events-none">
-                    <svg
-                      aria-hidden="true"
-                      className="size-3.5"
-                      strokeWidth={1.8}
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M10 6L8.59 2.93a1 1 0 011.71 0l4.58 4.33a1 1 0 010 1.72l-4.58 4.33a1 1 0 01-1.71 0L14 10l-1.47-3.67Z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                    Get Directions
-                  </button>
-              ) : (
-                <p className="mt-3 text-[0.55rem] text-sage/60">
-                  Get Directions — maps URL not configured
-                </p>
-              )}
-
-              <OrnamentDivider className="my-4" />
-
-              <p className="text-[0.62rem] leading-relaxed text-sage-deep">
-                Your presence, guidance, and love would mean more to our family
-              </p>
-            </article>
-          </div>
-
-          {/* Add to Calendar button */}
-          <div className="mt-10 sm:mt-12 flex justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                const location =
-                  `${event.church?.name as string}${
-                    event.church?.mapsUrl
-                      ? " - " + event.church.mapsUrl
-                      : ""
-                  }`;
-                const ical = buildICal("Christening of Adreil Eiden", location);
-                const blob = new Blob([ical], { type: "text/calendar" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "christening.ics";
-                a.click();
-                URL.revokeObjectURL(url);
-              }}
-              className="inline-flex items-center justify-center rounded-full border px-6 py-3 text-[0.6rem] font-medium uppercase tracking-[0.22em] transition-colors duration-300 hover:bg-gold-deep hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2"
-            >
-              <svg
-                aria-hidden="true"
-                className="size-4 mr-2"
-                strokeWidth={2}
-                viewBox="0 0 24 24"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M4.25 2.25a2 2 0 110-4H8l1.726 5.367-.856 1.82a.5.5 0 01-.123.337l-.685 1.555a.5.5 0 01-.318.21l-.036.065a.5.5 0 01-.4 0l-.695-1.555a.5.5 0 01-.123-.336l.856-1.82H8a2 2 0 110 4h.734l.545-2.265.859 1.82a.5.5 0 01.123.337l.685 1.555a.5.5 0 01.318.21l.036.065a.5.5 0 01.4 0l.694 1.555Z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              <span>Add to Calendar</span>
-            </button>
-          </div>
-
-          <OrnamentDivider className="my-10 sm:my-12" />
-
-          {/* Botanical decorations */}
-          <div className="mx-auto max-w-7xl overflow-hidden">
-            <Sprig className="absolute -left-12 top-1/2 h-32 w-24 -rotate-12 text-sage/30 sm:-left-16 sm:h-40 sm:w-36" />
-            <Sprig
-              mirrored
-              className="absolute -right-12 bottom-1/2 h-32 w-24 rotate-12 text-sage/20 sm:-right-16 sm:h-40 sm:w-32"
+            <CalendarPlus
+              aria-hidden="true"
+              className="relative size-4 transition-transform duration-300 group-hover:-translate-y-0.5"
+              strokeWidth={1.8}
             />
-          </div>
-        </motion.div>
+            <span className="relative">Add to Calendar</span>
+          </button>
+          <p className="text-[0.72rem] uppercase tracking-[0.28em] text-muted">
+            Save the moment · 3 January 2027
+          </p>
+        </Reveal>
       </Container>
     </section>
   );
