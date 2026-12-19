@@ -182,9 +182,9 @@ export function Celebration({ invitation }: { invitation: import("@/types/invita
                       viewBox="0 0 24 24"
                     >
                       <path
-                        fill-rule="evenodd"
+                        fillRule="evenodd"
                         d="M10 6L8.59 2.93a1 1 0 011.71 0l4.58 4.33a1 1 0 010 1.72l-4.58 4.33a1 1 0 01-1.71 0L14 10l-1.47-3.67Z"
-                        clip-rule="evenodd"
+                        clipRule="evenodd"
                       />
                     </svg>
                     Get Directions
@@ -254,9 +254,9 @@ export function Celebration({ invitation }: { invitation: import("@/types/invita
                       viewBox="0 0 24 24"
                     >
                       <path
-                        fill-rule="evenodd"
+                        fillRule="evenodd"
                         d="M10 6L8.59 2.93a1 1 0 011.71 0l4.58 4.33a1 1 0 010 1.72l-4.58 4.33a1 1 0 01-1.71 0L14 10l-1.47-3.67Z"
-                        clip-rule="evenodd"
+                        clipRule="evenodd"
                       />
                     </svg>
                     Get Directions
@@ -304,9 +304,9 @@ export function Celebration({ invitation }: { invitation: import("@/types/invita
                 viewBox="0 0 24 24"
               >
                 <path
-                  fill-rule="evenodd"
+                  fillRule="evenodd"
                   d="M4.25 2.25a2 2 0 110-4H8l1.726 5.367-.856 1.82a.5.5 0 01-.123.337l-.685 1.555a.5.5 0 01-.318.21l-.036.065a.5.5 0 01-.4 0l-.695-1.555a.5.5 0 01-.123-.336l.856-1.82H8a2 2 0 110 4h.734l.545-2.265.859 1.82a.5.5 0 01.123.337l.685 1.555a.5.5 0 01.318.21l.036.065a.5.5 0 01.4 0l.694 1.555Z"
-                  clip-rule="evenodd"
+                  clipRule="evenodd"
                 />
               </svg>
               <span>Add to Calendar</span>

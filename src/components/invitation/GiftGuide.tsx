@@ -1,59 +1,57 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { cn } from "@/lib/utils";
+import { motion, useReducedMotion } from "motion/react";
+import type { InvitationConfig } from "@/types/invitation";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { Monogram } from "@/components/ui/Monogram";
-import { OrnamentDivider } from "@/components/ui/Ornament";
-import { Sprig } from "@/components/ui/Botanical";
-import { LeafMark } from "@/components/ui/Ornament";
+import { LeafMark, OrnamentDivider } from "@/components/ui/Ornament";
 
 interface GiftCategory {
   title: string;
   description: string;
-  items: string[];
+  items: readonly string[];
+  /** Pre-sized photograph in `public/images/gift-guide/`. */
+  image: string;
+  imageAlt: string;
 }
 
-interface GiftGuideProps {
-  invitation: import("@/types/invitation").InvitationConfig;
-}
-
-const giftCategories: GiftCategory[] = [
+const giftCategories: readonly GiftCategory[] = [
   {
     title: "Baby Essentials",
-    description:
-      "Practical items for the baby's first days and weeks.",
+    description: "Practical items for the baby's first days and weeks.",
     items: [
       "Diapers (various sizes)",
       "Baby wipes (unscented)",
       "Baby toilet set (brush, comb, nail clippers)",
       "Feeding essentials (bottles, burp cloths)",
     ],
+    image: "/images/gift-guide/baby-essentials.jpg",
+    imageAlt: "Everyday baby essentials such as diapers, wipes and feeding items",
   },
   {
     title: "Baby Clothing",
-    description:
-      "Comfortable clothing for the baby now and in the future.",
+    description: "Comfortable clothing for the baby now and in the future.",
     items: [
       "Onesies (cotton, easy-dress style)",
       "Socks and mittens (to keep baby warm)",
       "Soft baby pants or leggings",
       "Clothing in larger sizes for future use",
     ],
+    image: "/images/gift-guide/baby-clothing.jpg",
+    imageAlt: "Soft cotton baby clothing folded and ready to wear",
   },
   {
     title: "Baby Care",
-    description:
-      "Items for the baby's daily care and comfort.",
+    description: "Items for the baby's daily care and comfort.",
     items: [
       "Soft baby towels",
       "Blankets (receiving blankets, swaddle blankets)",
       "Baby bath essentials",
       "Gentle baby-care products (fragrance-free)",
     ],
+    image: "/images/gift-guide/baby-care.jpg",
+    imageAlt: "Baby towels, blankets and gentle bath products",
   },
   {
     title: "Books and Keepsakes",
@@ -65,6 +63,8 @@ const giftCategories: GiftCategory[] = [
       "Memory books for first years",
       "Christening mementos and frames",
     ],
+    image: "/images/gift-guide/books-and-keepsakes.jpg",
+    imageAlt: "Storybooks, journals and keepsake boxes",
   },
   {
     title: "Other Thoughtful Gifts",
@@ -76,37 +76,32 @@ const giftCategories: GiftCategory[] = [
       "Travel system (car seat + stroller)",
       "Educational toys for later stages",
     ],
+    image: "/images/gift-guide/other-thoughtful-gifts.jpg",
+    imageAlt: "A baby car seat, diaper bag and travel essentials",
   },
 ];
 
 const silk = [0.22, 1, 0.36, 1] as const;
 
+interface GiftGuideProps {
+  invitation: InvitationConfig;
+}
+
 export function GiftGuide({ invitation }: GiftGuideProps) {
   const reducedMotion = useReducedMotion() ?? false;
-
-  const [showGuide, setShowGuide] = useState(true);
-
-  // Guide is shown by default; no mount effect needed
-
-  const handleViewMoreClick = () => {
-    const section = document.getElementById("gift-guide-section");
-    if (section) {
-      section.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  const { baby } = invitation;
 
   return (
     <section
       id="gift-guide-section"
       aria-labelledby="gift-guide-title"
-      className="relative py-24 sm:py-28 lg:py-32 bg-[color:var(--color-ivory)]"
+      className="relative bg-[color:var(--color-ivory)] py-24 sm:py-28 lg:py-32"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute inset-0 wash-gold" />
-        <div className="absolute inset-0 top-0 left-0 bottom-0 right-0 wash-gold" />
+        <div className="wash-gold absolute inset-0" />
         <div className="absolute left-1/2 top-0 h-[34rem] w-[28rem] -translate-x-1/2 rounded-t-[15rem] border border-gold/15 sm:h-[40rem] sm:w-[34rem]" />
         <div className="absolute left-1/2 top-1/2 h-[31rem] w-[25rem] -translate-x-1/2 -translate-y-1/2 rounded-t-[14rem] border border-gold/10 sm:h-[37rem] sm:w-[31rem]" />
         <div className="absolute left-1/2 top-1/2 size-[26rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/10 blur-3xl" />
@@ -119,102 +114,116 @@ export function GiftGuide({ invitation }: GiftGuideProps) {
 
       <Container className="relative">
         <motion.div
-          className="mx-auto max-w-2xl text-center"
+          className="mx-auto max-w-5xl text-center"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reducedMotion ? 0.01 : 0.9, ease: [0.22, 1, 0.36, 1] }}
-          whileHover={{ y: -2 }}
-          whileTap={{ y: 2 }}
+          transition={{ duration: reducedMotion ? 0.01 : 0.9, ease: silk }}
         >
           <Eyebrow className="mb-2">A Little Gift Guide</Eyebrow>
 
-          <h1
+          <h2
             id="gift-guide-title"
             className="mt-4 font-display text-[2.8rem] leading-[1.1] text-ink text-balance sm:text-4xl"
           >
             A Little Gift Guide
-          </h1>
+          </h2>
 
           <OrnamentDivider className="my-8" />
 
-          {/* Optional Gift Note */}
-          <div className="mb-10">
-            <p className="text-[0.85rem] leading-relaxed text-gold-500 text-center max-w-2xl mx-auto">
-              {" "}
-              Your presence at Adreil Eiden&apos;s christening is already the greatest
-              gift to our family. Please know that bringing a gift is absolutely not
-              required. We created this little gift guide only as a helpful
-              reference for anyone who wishes to give something, so that the items
-              our little one receives can be useful and enjoyed as he grows. Your
-              love, prayers, and presence mean more to us than anything.
+          {/* Optional gift note */}
+          <div className="mx-auto mb-10 max-w-2xl">
+            <p className="text-[0.85rem] leading-relaxed text-ink/75">
+              Your presence at {baby.firstName}&apos;s christening is already the
+              greatest gift to our family. Please know that bringing a gift is
+              absolutely not required. We created this little gift guide only as
+              a helpful reference for anyone who wishes to give something, so
+              that the items our little one receives can be useful and enjoyed
+              as he grows. Your love, prayers, and presence mean more to us than
+              anything.
             </p>
-            <p className="mt-3 text-[0.65rem] uppercase tracking-[0.25em] text-gold-400 text-center">
-              Please don&apos;t feel any pressure to bring a gift. We are simply grateful
-              to celebrate this beautiful milestone with you.
+            <p className="mt-3 text-[0.65rem] uppercase tracking-[0.25em] text-muted">
+              Please don&apos;t feel any pressure to bring a gift. We are simply
+              grateful to celebrate this beautiful milestone with you.
             </p>
           </div>
 
-          {/* Gift Categories Grid */}
-          <div className="mt-10 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-
-            {giftCategories.map((category, index) => (
+          {/* Gift categories */}
+          <div className="mt-10 grid grid-cols-1 gap-6 text-left sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
+            {giftCategories.map((category) => (
               <article
-                key={index}
-                className="group rounded-2xl border border-gold/20 bg-paper/80 p-5 shadow-soft transition-all duration-300 hover:border-gold-500 hover:bg-gold-soft/50 cursor-help reduced-motion:transition-none"
+                key={category.title}
+                className="group overflow-hidden rounded-2xl border border-gold/20 bg-paper/80 p-5 shadow-soft transition-[border-color,background-color] duration-300 hover:border-gold/45 hover:bg-gold-soft/35"
               >
-                <div className="relative h-24 mb-4">
-                  <div
-                    className="relative flex items-center justify-center h-24 sm:h-32 rounded-[1.25rem] bg-gold-50/50 mb-3"
-                  >
-                    <span className="text-[1.5rem] text-gold-300">•</span>
-                  </div>
+                <div className="relative mb-4 aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-ivory-deep">
+                  <Image
+                    src={category.image}
+                    alt={category.imageAlt}
+                    fill
+                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
                 </div>
 
-                <h3 className="font-display text-[1.25rem] leading-[1.3] text-ink text-balance mb-2">
+                <h3 className="mb-2 font-display text-[1.25rem] leading-[1.3] text-ink text-balance">
                   {category.title}
                 </h3>
 
-                <p className="text-[0.62rem] leading-relaxed text-gold-500 mb-3 line-clamp-2">
+                <p className="mb-3 text-[0.72rem] leading-relaxed text-muted">
                   {category.description}
                 </p>
 
-                <ul className="text-[0.58rem] leading-relaxed text-gold-600 line-clamp-3">
-                  {category.items.map((item, i) => (
-                    <li key={i} className="mb-1">
-                      {'•'} {item}
+                <ul className="space-y-1 text-[0.72rem] leading-relaxed text-ink/75">
+                  {category.items.map((item) => (
+                    <li key={item} className="flex gap-2">
+                      <span aria-hidden="true" className="text-gold">
+                        &bull;
+                      </span>
+                      <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </article>
             ))}
-
           </div>
 
-          {/* View More button */}
-          {reducedMotion ? null : (
-            <button
-              type="button"
-              onClick={handleViewMoreClick}
-              className="mt-8 inline-flex items-center justify-center rounded-full border px-6 py-2.5 text-[0.58rem] font-medium uppercase tracking-[0.2em] transition-colors duration-300 hover:bg-gold-500 hover:text-ivory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2"
-            >
-              <svg
-                aria-hidden="true"
-                className="size-3.5 mr-2"
-                strokeWidth={1.8}
-                viewBox="0 0 24 24"
+          {/* Monetary gift */}
+          <article className="mt-6 rounded-2xl border border-gold/25 bg-paper/80 p-6 shadow-soft sm:p-8">
+            <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-9">
+              <a
+                href="/images/Monetary.jpeg"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Open the monetary gift QR code in a new tab"
+                className="shrink-0 rounded-2xl border border-gold/30 bg-white p-3 shadow-soft transition-transform duration-300 hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-deep focus-visible:ring-offset-2"
               >
-                <path
-                  fill-rule="evenodd"
-                  d="M10 6L8.59 2.93a1 1 0 011.71 0l4.58 4.33a1 1 0 010 1.72l-4.58 4.33a1 1 0 01-1.71 0L14 10l-1.47-3.67Z"
-                  clip-rule="evenodd"
+                <Image
+                  src="/images/Monetary.jpeg"
+                  alt="InstaPay QR code for sending a monetary gift"
+                  width={476}
+                  height={500}
+                  className="block size-40 object-contain sm:size-48"
                 />
-              </svg>
-              <span>View more gift ideas</span>
-            </button>
-          )}
+              </a>
 
-          {/* Small closing note */}
-          <p className="mt-10 text-[0.55rem] uppercase tracking-[0.3em] text-gold-400 text-center">
+              <div className="text-center sm:text-left">
+                <h3 className="font-display text-[1.45rem] leading-tight text-ink">
+                  A Monetary Gift
+                </h3>
+
+                <p className="mt-3 text-[0.78rem] leading-relaxed text-ink/75">
+                  If you would rather give a monetary gift, you can scan this
+                  InstaPay QR code with your bank or e-wallet app. On a desktop,
+                  tap the code to open it full size.
+                </p>
+
+                <p className="mt-3 text-[0.62rem] uppercase tracking-[0.22em] text-muted">
+                  Entirely optional — your presence is already a gift.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <p className="mt-10 text-center text-[0.6rem] uppercase tracking-[0.3em] text-muted">
             Your presence is already a precious gift.
           </p>
         </motion.div>
