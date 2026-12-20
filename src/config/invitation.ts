@@ -120,6 +120,7 @@ export const invitation = {
       { name: "Ryan Neil Abina" },
       { name: "Joshua Catubao" },
       { name: "Marko Jaise Perpeniñan" },
+      { name: "Wilfredo Palejaro" },
     ],
     ninangs: [
       { name: "Chariz Japson" },

@@ -376,10 +376,12 @@ export function GodparentRequest({
               className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full bg-sage/18 blur-3xl"
             />
 
-            <p className="relative text-center font-display text-[2.1rem] leading-[1.08] text-ink text-balance sm:text-[2.55rem]">
-              Will you be my{" "}
-              <span className="text-gradient italic">{roleLabel}</span>?
-            </p>
+            {hasStoredResponse && !dialogOpen ? null : (
+              <p className="relative text-center font-display text-[2.1rem] leading-[1.08] text-ink text-balance sm:text-[2.55rem]">
+                Will you be my{" "}
+                <span className="text-gradient italic">{roleLabel}</span>?
+              </p>
+            )}
 
             {showButtons ? (
               // Show interactive buttons only if no stored response

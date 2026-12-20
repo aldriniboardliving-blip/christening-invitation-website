@@ -33,7 +33,7 @@ const giftCategories: readonly GiftCategory[] = [
     title: "Baby Essentials",
     description: "Practical items for the baby's first days and weeks.",
     items: [
-      "Diapers (various sizes)",
+      "Diapers (12-18 months size for future use)",
       "Baby wipes (unscented)",
       "Baby toilet set (brush, comb, nail clippers)",
       "Feeding essentials (bottles, burp cloths)",
