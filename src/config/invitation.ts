@@ -66,7 +66,7 @@ export const invitation = {
       addressLines: [""],
       mapsUrl:
         "https://www.google.com/maps/place/Our+Lady+Of+Lourdes+Parish/@11.202924,124.9983004,16z/data=!4m10!1m2!2m1!1sour+lady+of+lourdes+parish+vng!3m6!1s0x33087703c48bd975:0x903d8871f8c6a23d!8m2!3d11.206525!4d124.9991567!15sCh5vdXIgbGFkeSBvZiBsb3VyZGVzIHBhcmlzaCB2bmdaICIeb3VyIGxhZHkgb2YgbG91cmRlcyBwYXJpc2ggdm5nkgEPY2F0aG9saWNfY2h1cmNomgEkQ2hkRFNVaE5NRzluUzBWSlEwRm5TVU5TYVRkRWNXbG5SUkFC4AEA-gEECAAQFA!16s%2Fg%2F1tk6y04l?entry=ttu&g_ep=EgoyMDI2MTAyOC4wIKXMDSoASAFQAw%3D%3D",
-      description: "Holy Mass at Our Lady of Lourdes Parish, followed by a garden reception at The Garden Room at Casa Verde.",
+      description: "Holy Mass at Our Lady of Lourdes Parish, followed by a villa reception at Zacky's Events Place.",
     },
     reception: {
       name: "Zacky's Events Place",
@@ -92,7 +92,7 @@ export const invitation = {
     // },
     calendarTitle: "Christening of Adreil Eiden B. Vacal",
     calendarDescription:
-      "Holy Mass at Our Lady of Lourdes Parish, followed by a garden reception at The Garden Room at Casa Verde. Please join us as we welcome Adreil Eiden into the Christian faith.",
+      "Holy Mass at Our Lady of Lourdes Parish, followed by a villa reception at Zacky's Events Place. Please join us as we welcome Adreil Eiden into the Christian faith.",
   },
 
   invitationMessage:
@@ -116,10 +116,10 @@ export const invitation = {
       { name: "Aries Lindres" },
       { name: "Ken Caliso" },
       { name: "Joshua Angelo Labiran" },
-      { name: "Jason Bricio" },
+      { name: "Aldie Campayan" },
     ],
     ninangs: [
-      { name: "Rhea Chariz Japson" },
+      { name: "Chariz Japson" },
       { name: "Princess Calipara" },
       { name: "Mary Joyce Oclarit" },
       { name: "Ma La Rhaine Vacal" },
